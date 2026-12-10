@@ -1,0 +1,25 @@
+name: Patio Android APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: |
+          echo "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }; dependencyResolutionManagement { repositories { google(); mavenCentral() } }; rootProject.name = 'Patio'; include ':app'" > settings.gradle
+          echo "plugins { id 'com.android.application' version '8.6.1' }; android { namespace 'pr.patio.app'; compileSdk 35; defaultConfig { applicationId 'pr.patio.app'; minSdk 23; targetSdk 34; versionCode 1; versionName '0.1' } }" > app/build.gradle
+          gradle :app:assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk Patio-v0.1.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Patio-v0.1
+          path: Patio-v0.1.apk
