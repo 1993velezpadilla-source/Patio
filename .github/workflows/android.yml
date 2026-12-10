@@ -22,10 +22,10 @@ jobs:
           fi
       - run: |
           echo "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }; dependencyResolutionManagement { repositories { google(); mavenCentral() } }; rootProject.name = 'Patio'; include ':app'" > settings.gradle
-          echo "plugins { id 'com.android.application' version '8.6.1' }; android { namespace 'pr.patio.app'; compileSdk 35; defaultConfig { applicationId 'pr.patio.app'; minSdk 23; targetSdk 34; versionCode 1; versionName '0.1' } }" > app/build.gradle
+          echo "plugins { id 'com.android.application' version '8.6.1' }; android { namespace 'pr.patio.app'; compileSdk 35; defaultConfig { applicationId 'pr.patio.app'; minSdk 23; targetSdk 34; versionCode 2; versionName '0.2' } }" > app/build.gradle
           gradle :app:assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk Patio-v0.1.apk
+          cp app/build/outputs/apk/debug/app-debug.apk Patio-v0.2.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Patio-v0.1
-          path: Patio-v0.1.apk
+          name: Patio-v0.2
+          path: Patio-v0.2.apk
