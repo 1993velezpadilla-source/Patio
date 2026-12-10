@@ -12,7 +12,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if [ ! -f "$SDK/platforms/android-35/android.jar" ] || [ ! -d "$SDK/build-tools/35.0.0" ]; then
+            MANAGER=$(find "$SDK/cmdline-tools" -name sdkmanager -type f | head -1)
+            test -n "$MANAGER"
+            yes | "$MANAGER" --licenses >/dev/null || true
+            "$MANAGER" "platforms;android-35" "build-tools;35.0.0"
+          fi
       - run: |
           echo "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }; dependencyResolutionManagement { repositories { google(); mavenCentral() } }; rootProject.name = 'Patio'; include ':app'" > settings.gradle
           echo "plugins { id 'com.android.application' version '8.6.1' }; android { namespace 'pr.patio.app'; compileSdk 35; defaultConfig { applicationId 'pr.patio.app'; minSdk 23; targetSdk 34; versionCode 1; versionName '0.1' } }" > app/build.gradle
